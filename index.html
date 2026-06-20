@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookmarkHub - Demo Frontend & System Design Sandbox</title>
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-layout">
+        <!-- 1. Left Sidebar: Navigation, Folders & Social Follows -->
+        <aside class="sidebar glass">
+            <div class="brand">
+                <span class="logo">💠</span>
+                <h2>BookmarkHub</h2>
+            </div>
+
+            <!-- Ingestion Action Button -->
+            <button class="btn btn-primary btn-block" onclick="openSaveModal()">+ Save Link</button>
+
+            <!-- Navigation Sections -->
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <p class="section-title">Feeds</p>
+                    <button class="nav-item active" id="btn-my-bookmarks" onclick="toggleFeed('my')">My Bookmarks</button>
+                    <button class="nav-item" id="btn-discover" onclick="toggleFeed('discover')">Discover Feed</button>
+                </div>
+
+                <div class="nav-section">
+                    <p class="section-title">Collections</p>
+                    <ul class="collections-list" id="folders-list">
+                        <li class="folder-item active" onclick="filterFolder('all')">📁 All Bookmarks</li>
+                        <li class="folder-item" onclick="filterFolder('ai')">📁 AI & Research</li>
+                        <li class="folder-item" onclick="filterFolder('dev')">📁 Software Engineering</li>
+                        <li class="folder-item" onclick="filterFolder('design')">📁 System Architecture</li>
+                    </ul>
+                    <div class="folder-input-box">
+                        <input type="text" id="new-folder-name" placeholder="New folder...">
+                        <button onclick="createNewFolder()">+</button>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <p class="section-title">Social Graph (Neo4j)</p>
+                    <ul class="followers-list" id="following-list">
+                        <li>👤 @janedoe (Following)</li>
+                        <li>👤 @bobsmith (Following)</li>
+                    </ul>
+                    <div class="follow-input-box">
+                        <input type="text" id="follow-username" placeholder="Username to follow...">
+                        <button onclick="followUser()">Follow</button>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- 2. Center: Pinterest-style Bookmarks Grid & Search Header -->
+        <main class="main-content">
+            <header class="content-header glass">
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Search title, tags, description, or URL..." oninput="handleSearch()">
+                </div>
+                <div class="user-profile">
+                    <span class="user-tier premium">Premium Tier</span>
+                    <span class="user-avatar">👤</span>
+                </div>
+            </header>
+
+            <!-- Bookmarks Grid -->
+            <div class="grid-scroll-area">
+                <div class="grid-header">
+                    <h2 id="feed-title">My Bookmarks</h2>
+                    <span class="active-queries-indicator" id="search-timing" style="display: none;">Query time: 8ms (Elasticsearch)</span>
+                </div>
+                <div class="bookmarks-grid" id="bookmarks-grid">
+                    <!-- Cards populated by javascript -->
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. Right: System Design Architecture Inspector Panel -->
+        <section class="inspector-panel glass">
+            <div class="tabs-nav">
+                <button class="tab-btn active" onclick="switchTab(event, 'tab-logs')">System Logs</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-diagram')">Architecture</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-calculator')">Scale Calc</button>
+                <button class="tab-btn" onclick="switchTab(event, 'tab-guide')">Study Guide</button>
+            </div>
+
+            <!-- Tab A: Real-Time Event & Database Logs -->
+            <div id="tab-logs" class="tab-content active">
+                <div class="control-header">
+                    <h3>Under-The-Hood Event Tracer</h3>
+                    <p class="description">Watch backend operations execute in real-time as you interact with the dashboard.</p>
+                </div>
+
+                <div class="terminal-container">
+                    <div class="terminal-header">
+                        <span class="term-dot red"></span>
+                        <span class="term-dot yellow"></span>
+                        <span class="term-dot green"></span>
+                        <span class="term-title">Distributed System Logs</span>
+                    </div>
+                    <div id="terminal-logs" class="terminal-body">
+                        <span class="term-prompt">&gt;</span> System listening. Click "+ Save Link", search, or follow a user in the dashboard.
+                    </div>
+                </div>
+
+                <div class="payload-container">
+                    <h3>Schema / JSON Payload Inspector</h3>
+                    <pre><code id="json-payload-inspector" class="language-json">{}</code></pre>
+                </div>
+            </div>
+
+            <!-- Tab B: System Architecture Diagrams -->
+            <div id="tab-diagram" class="tab-content">
+                <div class="control-header">
+                    <h3>High-Level Distributed Flow</h3>
+                    <p class="description">Illustrates path routing through gateway, brokers, and datastores. Red line pulses during simulation.</p>
+                </div>
+                <div class="diagram-canvas">
+                    <svg id="architecture-svg" viewBox="0 0 450 350" width="100%" height="100%">
+                        <defs>
+                            <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+                            </marker>
+                            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+                        </defs>
+                        <!-- Paths -->
+                        <path id="path-client-gateway" d="M 40 50 L 120 50" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
+                        <path id="path-gateway-service" d="M 200 50 L 260 50" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
+                        <path id="path-service-kafka" d="M 330 75 Q 330 150 250 150" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
+                        <path id="path-kafka-worker" d="M 170 150 Q 90 150 90 220" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
+                        
+                        <path id="path-service-postgres" d="M 330 75 L 370 220" fill="none" stroke="#475569" stroke-dasharray="3,3" stroke-width="1.5" marker-end="url(#arrow)" />
+                        <path id="path-worker-mongo" d="M 90 260 L 150 260" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
+                        <path id="path-worker-elastic" d="M 90 260 L 240 260" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
+                        <path id="path-service-redis" d="M 330 75 L 340 220" fill="none" stroke="#475569" stroke-dasharray="3,3" stroke-width="1.5" marker-end="url(#arrow)" />
+
+                        <!-- Nodes -->
+                        <g class="mini-node" onclick="showNodeDetails('client')"><rect id="node-client" x="10" y="30" width="60" height="40" rx="4" class="node-box" /><text x="40" y="55" class="node-txt">Client</text></g>
+                        <g class="mini-node" onclick="showNodeDetails('gateway')"><rect id="node-gateway" x="120" y="30" width="80" height="40" rx="4" class="node-box" /><text x="160" y="55" class="node-txt">Gateway</text></g>
+                        <g class="mini-node" onclick="showNodeDetails('service')"><rect id="node-service" x="260" y="30" width="140" height="45" rx="4" class="node-box" /><text x="330" y="58" class="node-txt">Microservices</text></g>
+                        <g class="mini-node" onclick="showNodeDetails('kafka')"><rect id="node-kafka" x="170" y="130" width="80" height="40" rx="10" class="node-box" /><text x="210" y="155" class="node-txt">Kafka</text></g>
+                        <g class="mini-node" onclick="showNodeDetails('worker')"><rect id="node-worker" x="40" y="220" width="100" height="40" rx="4" class="node-box" /><text x="90" y="245" class="node-txt">Index Worker</text></g>
+                        
+                        <!-- DB cylinders -->
+                        <g class="mini-node" onclick="showNodeDetails('postgres')"><rect id="node-postgres" x="350" y="220" width="40" height="40" rx="2" class="node-box" /><text x="370" y="245" class="node-txt">SQL</text></g>
+                        <g class="mini-node" onclick="showNodeDetails('mongo')"><rect id="node-mongo" x="150" y="240" width="80" height="40" rx="2" class="node-box" /><text x="190" y="265" class="node-txt">MongoDB</text></g>
+                        <g class="mini-node" onclick="showNodeDetails('elastic')"><rect id="node-elastic" x="240" y="240" width="100" height="40" rx="2" class="node-box" /><text x="290" y="265" class="node-txt">Elasticsearch</text></g>
+                        <g class="mini-node" onclick="showNodeDetails('redis')"><rect id="node-redis" x="300" y="220" width="40" height="40" rx="2" class="node-box" /><text x="320" y="245" class="node-txt">Redis</text></g>
+                    </svg>
+                </div>
+                <div class="diagram-inspector glass" id="diagram-inspector-body">
+                    <p class="meta-label">Selected System Node</p>
+                    <h4 id="diagram-node-title">Click any diagram node...</h4>
+                    <p id="diagram-node-desc">Inspect structural specifications and scaling thresholds for components in the system layout.</p>
+                </div>
+            </div>
+
+            <!-- Tab C: System Capacity & Storage Calculator -->
+            <div id="tab-calculator" class="tab-content">
+                <div class="control-header">
+                    <h3>Scale Calculator</h3>
+                    <p class="description">Adjust user statistics dynamically to compute load expectations and data growth metrics.</p>
+                </div>
+
+                <div class="sliders-list">
+                    <div class="slider-box">
+                        <label>Daily Active Users (DAU): <span id="val-dau">5,000,000</span></label>
+                        <input type="range" id="input-dau" min="100000" max="10000000" step="100000" value="5000000" oninput="runCapacityCalculator()">
+                    </div>
+                    <div class="slider-box">
+                        <label>Bookmark Ingestions/User/Day: <span id="val-bookmarks">2</span></label>
+                        <input type="range" id="input-bookmarks" min="1" max="10" step="1" value="2" oninput="runCapacityCalculator()">
+                    </div>
+                    <div class="slider-box">
+                        <label>Avg Bookmark Document Size: <span id="val-size">4 KB</span></label>
+                        <input type="range" id="input-size" min="1" max="20" step="1" value="4" oninput="runCapacityCalculator()">
+                    </div>
+                    <div class="slider-box">
+                        <label>Read-to-Write Ratio: <span id="val-ratio">10:1</span></label>
+                        <input type="range" id="input-ratio" min="1" max="50" step="1" value="10" oninput="runCapacityCalculator()">
+                    </div>
+                </div>
+
+                <!-- Calculated Output Grid -->
+                <div class="calculator-results grid-2">
+                    <div class="res-card">
+                        <div class="label">Ingestion QPS</div>
+                        <div class="value" id="calc-write-qps">116</div>
+                    </div>
+                    <div class="res-card">
+                        <div class="label">Search Query QPS</div>
+                        <div class="value" id="calc-read-qps">1,157</div>
+                    </div>
+                    <div class="res-card">
+                        <div class="label">Storage/Day</div>
+                        <div class="value" id="calc-storage-day">40.00 GB</div>
+                    </div>
+                    <div class="res-card">
+                        <div class="label">Storage/Year</div>
+                        <div class="value" id="calc-storage-year">14.60 TB</div>
+                    </div>
+                    <div class="res-card">
+                        <div class="label">Network Ingress</div>
+                        <div class="value" id="calc-network-in">3.71 Mbps</div>
+                    </div>
+                    <div class="res-card">
+                        <div class="label">Kafka Partitions</div>
+                        <div class="value" id="calc-partitions">3 Partitions</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab D: Study Q&A Guide Explorer -->
+            <div id="tab-guide" class="tab-content">
+                <div class="control-header">
+                    <h3>Case Study Answers Explorer</h3>
+                    <p class="description">Select a descriptive section to browse the academic answers for your B.Tech submission.</p>
+                    <select id="guide-select" onchange="loadStudyGuide()">
+                        <option value="q1">Q1. Requirements Analysis</option>
+                        <option value="q2">Q2. System Architecture Design</option>
+                        <option value="q3">Q3. Bookmarking and Recommendation Workflow</option>
+                        <option value="q4">Q4. Database Design</option>
+                        <option value="q5">Q5. Python Algorithm Implementation</option>
+                        <option value="q6">Q6. Scalability and Fault Tolerance</option>
+                    </select>
+                </div>
+
+                <div class="guide-text-body glass" id="guide-display">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 4. Float Element: Device B Synchronization Simulator (WebSockets) -->
+    <div class="sync-phone-simulator glass" id="sync-simulator">
+        <div class="phone-header">
+            <span class="phone-status">WebSockets Connected</span>
+            <span class="phone-battery">🔋 98%</span>
+        </div>
+        <div class="phone-screen">
+            <p class="phone-title">Device B (Sync Mirror)</p>
+            <div class="phone-log" id="phone-sync-logs">
+                Listening for socket state updates...
+            </div>
+            <div class="phone-grid" id="phone-bookmarks-grid">
+                <!-- Sync items appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Modal: Save Link Dialog -->
+    <div class="modal-overlay" id="save-modal">
+        <div class="modal-card glass">
+            <h3>Save a New Bookmark</h3>
+            <p class="description">Simulates the ingestion client payload with real-time crawlers.</p>
+            <div class="form-group">
+                <label>URL Link</label>
+                <input type="text" id="bm-url" placeholder="https://example.com" value="https://deepmind.google/technologies/gemini/">
+            </div>
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="bm-title" placeholder="Optional title" value="Gemini Core Technologies">
+            </div>
+            <div class="form-group">
+                <label>Folder Collection</label>
+                <select id="bm-folder">
+                    <option value="ai">AI & Research</option>
+                    <option value="dev">Software Engineering</option>
+                    <option value="design">System Architecture</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Interest Tags (comma separated)</label>
+                <input type="text" id="bm-tags" placeholder="coding, python" value="ai, machine-learning, google">
+            </div>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeSaveModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitNewBookmark()">Execute Ingestion</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
